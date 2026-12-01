@@ -3,7 +3,7 @@
 import random
 
 import pytest
-from kimsim import START, Board, Host
+from kimulator.tty import START, Board, Host
 
 from kimtape import bootstrap
 from kimtape.stub import STUBS

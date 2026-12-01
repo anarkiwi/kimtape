@@ -55,7 +55,7 @@ checks the end only between records, so it punches whole 24 byte records, up to
 The monitor has no UART. Everything below is cycle counted from the published
 listing of the 6530-002 ROM (KIM-1 User Manual, appendix; MOS rev E, 1975) at
 1 MHz, with CNTH30 zero, as it is from 300 baud up. `src/kimtape/timing.py`
-holds the numbers; `tests/kimsim.py` models the routines at the bit level, and
+holds the numbers; `tests/kimulator.tty` models the routines at the bit level, and
 `tests/measure.py rom` checks that model against a ROM image, cycle for cycle.
 
 ### Bit timing and the auto-baud

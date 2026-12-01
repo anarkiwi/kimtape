@@ -2,14 +2,23 @@
 """Measure loading on the simulated KIM-1: stub tolerance, speed, monitor model.
 
 tolerance: host bit rate errors at which the XMODEM stub loads without retry.
-throughput: seconds and bytes/s by method.  rom: check kimsim.Listing against
+throughput: seconds and bytes/s by method.  rom: check kimulator.tty.Listing against
 a monitor ROM image ($1800-$1FFF), character by character, cycle for cycle.
 """
 
 import argparse
 import random
 
-from kimsim import START, Board, Host, Line, Listing, Uart, dump_cycles, outch_cycles
+from kimulator.tty import (
+    START,
+    Board,
+    Host,
+    Line,
+    Listing,
+    Uart,
+    dump_cycles,
+    outch_cycles,
+)
 from tqdm import tqdm
 
 from kimtape import bootstrap, timing

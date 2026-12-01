@@ -17,7 +17,7 @@ and writes `src/kimtape/stub.py`; `stub/build.py --check` (run in CI) fails if
 the committed bytes are not what the source assembles to. Run the build after
 any change to the source.
 
-`tests/kimsim.py` runs it on jennings with the TTY lines modelled bit by bit in
+[`kimulator.tty`](https://github.com/anarkiwi/kimulator) runs it on jennings with the TTY lines modelled bit by bit in
 CPU cycles: a host UART at any rate and error drives port A bit 7, and port B
 bit 0, ANDed with the input as the KIM-1 echo does, is decoded back. The stub
 tests use it directly; `tests/measure.py tolerance` and
@@ -45,16 +45,16 @@ arrive while another is waiting, as a monitor slower than its listing would;
 `mute` stops answering after the reset; `nostub` makes a started XMODEM stub
 never answer. Its CNTL30 is what RST would measure at the pty's rate.
 
-`G` at an address holding a kimtape stub runs the stub on `tests/kimsim.py`,
+`G` at an address holding a kimtape stub runs the stub on `kimulator.tty`,
 bridged to the pty in real time, so `load` is tested end to end through the
 real 6502 code; when the stub returns to `$1C4F` the fake carries on as the
 monitor.
 
 ## The monitor model
 
-`kimsim.Listing` is the ROM monitor's `L` at the bit level: GETCH's polls and
+`kimulator.tty.Listing` is the ROM monitor's `L` at the bit level: GETCH's polls and
 samples at the cycles DELAY and DEHALF give for a CNTL30, and LOAD's work on
-each character summed from the routines it runs, deaf meanwhile. `kimsim`
+each character summed from the routines it runs, deaf meanwhile. `kimulator.tty`
 also times `Q`. `tests/test_timing.py` drives it with host lines to check the
 pacing rule in `src/kimtape/timing.py`.
 

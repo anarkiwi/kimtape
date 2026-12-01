@@ -18,7 +18,7 @@ import termios
 import threading
 import time
 
-from kimsim import START, Board, Line, Listing
+from kimulator.tty import START, Board, Line, Listing
 
 from kimtape import bootstrap, timing
 from kimtape.stub import DATA_ORG, STUBS
