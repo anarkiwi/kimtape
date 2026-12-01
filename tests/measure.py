@@ -9,7 +9,16 @@ a monitor ROM image ($1800-$1FFF), character by character, cycle for cycle.
 import argparse
 import random
 
-from kimulator.tty import START, Board, Host, Line, Listing, Uart, dump_cycles, outch_cycles
+from kimulator.tty import (
+    START,
+    Board,
+    Host,
+    Line,
+    Listing,
+    Uart,
+    dump_cycles,
+    outch_cycles,
+)
 from tqdm import tqdm
 
 from kimtape import bootstrap, timing
