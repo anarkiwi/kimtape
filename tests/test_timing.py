@@ -1,9 +1,9 @@
-"""The pacing rule against kimsim.Listing, the monitor's L at the bit level."""
+"""The pacing rule against kimulator.tty.Listing, the monitor's L at the bit level."""
 
 import random
 
 import pytest
-from kimsim import Listing, Uart
+from kimulator.tty import Listing, Uart
 from measure import stream
 
 from kimtape import timing
