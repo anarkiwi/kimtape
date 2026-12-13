@@ -226,7 +226,10 @@ measures it on the board.
 4. The stub sends `C`; kimtape sends the program as XMODEM-CRC frames.
 5. After `EOT` the stub restores what it borrowed and either jumps to the
    `--go` address or returns to the monitor (`$1C4F`, which keeps the bit
-   rate the monitor measured). kimtape switches back to the monitor's rate.
+   rate the monitor measured). kimtape switches back to the monitor's rate,
+   unless `--handoff` gave the program the line at the fast rate: then the
+   payload also carries fastlink's handoff cell and the port stays where it
+   is ([fastlink.md](fastlink.md)).
 
 If no `C` arrives within 3 s at 38400 (or `--baud-fast`), kimtape waits for the
 stub to give up and return to the monitor, then tries again at each slower rate

@@ -6,7 +6,7 @@ import re
 import pytest
 from conftest import BAUD, Board, sample_tape
 
-from kimtape import Monitor, Port, Tape, bootstrap
+from kimtape import Monitor, Port, Tape, bootstrap, fastlink
 
 
 def test_load_verify_and_go(cli, board, tmp_path):
@@ -233,31 +233,26 @@ def test_streams_long_records_and_trusts_the_checksums(cli, board, tmp_path):
     assert {a: board.mem.get(a) for a in want} == want
 
 
-def test_reported_checksum_error_resumes_lock_step(cli, tmp_path):
+@pytest.mark.parametrize(
+    "board_kw, extra, size, resumed",
+    [
+        ({"drop": 4, "mode": "err"}, ("--record", "24"), 240, "record 3 of 10"),
+        ({"mode": "nostream"}, (), 100, "record 1 of 1"),
+    ],
+)
+def test_hex_streaming_trouble_resumes_lock_step(
+    cli, tmp_path, board_kw, extra, size, resumed
+):  # pylint: disable=too-many-arguments,too-many-positional-arguments
     prog = str(tmp_path / "prog.ptp")
-    want = sample_tape(prog, 0x0300, 240, seed=32)
-    board = Board(drop=4, mode="err")
+    want = sample_tape(prog, 0x0300, size, seed=32)
+    board = Board(**board_kw)
     try:
-        code, _, err = cli(*hex_load(board, prog, "--record", "24"))
+        code, _, err = cli(*hex_load(board, prog, *extra))
         board.finish()
     finally:
         board.kill()
     assert code == 0, err
-    assert "resuming at record 3 of 10, lock-step" in err
-    assert {a: board.mem.get(a) for a in want} == want
-
-
-def test_garbled_stream_falls_back_to_lock_step(cli, tmp_path):
-    prog = str(tmp_path / "prog.ptp")
-    want = sample_tape(prog, 0x0300, 100, seed=33)
-    board = Board(mode="nostream")
-    try:
-        code, _, err = cli(*hex_load(board, prog))
-        board.finish()
-    finally:
-        board.kill()
-    assert code == 0, err
-    assert "resuming at record 1 of 1, lock-step" in err
+    assert "resuming at %s, lock-step" % resumed in err
     assert {a: board.mem.get(a) for a in want} == want
 
 
@@ -358,3 +353,28 @@ def test_tune_reports_the_fastest_settings(cli, board):
     assert (
         "fastest: kimtape load --port %s --baud 2400 --monitor-baud" % board.dev in err
     )
+
+
+def test_handoff_leaves_the_link_for_the_program(cli, board, tmp_path):
+    prog = str(tmp_path / "prog.ptp")
+    want = sample_tape(prog, 0x0200, 300, seed=25)
+    code, _, err = cli(
+        "load", "--port", board.dev, "--baud", BAUD, prog, "--go", "0200", "--handoff"
+    )
+    board.finish()
+    assert code == 0, err
+    assert "link left at 38400 baud" in err
+    assert board.go == 0x0200
+    want.update(fastlink.handoff(38400))
+    assert {a: board.mem.get(a) for a in want} == want
+
+
+@pytest.mark.parametrize("extra", [(), ("--go", "0200", "--hex")])
+def test_handoff_needs_go_and_the_loader(cli, board, tmp_path, extra):
+    prog = str(tmp_path / "prog.ptp")
+    sample_tape(prog, 0x0200, 10, seed=26)
+    code, _, err = cli(
+        "load", "--port", board.dev, "--baud", BAUD, prog, "--handoff", *extra
+    )
+    assert code == 1
+    assert "--handoff needs --go" in err

@@ -24,6 +24,15 @@ tests use it directly; `tests/measure.py tolerance` and
 `tests/measure.py throughput` produce the tables in
 [protocol.md](protocol.md).
 
+## fastlink
+
+`src/kimtape/asm/fastlink.s` is the fast serial library
+([fastlink.md](fastlink.md)); the stub includes its macros. `tests/test_fastlink.py`
+links it with `tests/fastlink_harness.s` and runs it on the same bit-level
+board at each rate and ±3% host clock error, and runs a program loaded by the
+real stub through the handoff. Every 6502 test runs on jennings through
+kimulator.
+
 ## The fake board
 
 `tests/fake_kim.py` is a KIM-1 monitor stand-in on a pty. It implements character

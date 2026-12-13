@@ -14,6 +14,9 @@
 ; byte is read back after it is stored; one that does not stick sends CAN
 ; and the failing address, low byte first, and returns to the monitor.
 
+FL_RELOCATED = 1         ; kimtape relocates the stub and checks its loops
+.include "fastlink.inc"
+
 .ifndef CYC
 CYC = 52
 .endif
@@ -21,8 +24,8 @@ CYC = 52
 DATA = $0100            ; zero page save area, then the frame buffer
 .endif
 
-SAD     = $1740         ; 6530 port A: TTY in on bit 7
-SBD     = $1742         ; 6530 port B: TTY out on bit 0
+SAD     = FL_SAD
+SBD     = FL_SBD
 START   = $1C4F         ; monitor entry that keeps the measured bit rate
 
 SOH     = $01
@@ -46,31 +49,6 @@ len     = ZP + 7        ; segment length still to store
 crc     = ZP + 9
 NZP     = 11
 
-; burn exactly n cycles; touches Y and N/Z only
-.macro delay n
-  .local loop
-  .if ((n) < 0) .or ((n) = 1)
-    .error "delay: impossible cycle count"
-  .elseif (n) >= 11
-    .if (((n) - 1) .mod 5) = 1
-      ldy #((n) - 1) / 5 - 1
-loop: dey
-      bne loop
-      delay 6
-    .else
-      ldy #((n) - 1) / 5
-loop: dey
-      bne loop
-      delay (((n) - 1) .mod 5)
-    .endif
-  .elseif ((n) .mod 2) = 1
-      bit $00
-      delay (n) - 3
-  .elseif (n) > 0
-      nop
-      delay (n) - 2
-  .endif
-.endmacro
 
 .segment "CODE"
 
@@ -123,14 +101,14 @@ timeout:
         lda #NAK
         bne send
 first:  ldx #0
-        delay CYC / 2 - 1
+        fl_delay CYC / 2 - 1
         jmp sample
 wait:   bit SAD                 ; the stop bit
         bpl wait
 edge:   bit SAD
         bmi edge
-        delay CYC / 2 + 7
-sample: delay CYC - 16
+        fl_delay CYC / 2 + 7
+sample: fl_delay CYC - 16
         lda SAD
         asl a
         ror buf,x
@@ -181,13 +159,13 @@ go:     jmp START
 ; send A as 8N1, two bits after the call: the line echoes what it receives,
 ; so a byte answered at once would start inside the stop bit of its echo
 tx:     sta tmp
-        delay CYC * 2
+        fl_delay CYC * 2
         ldx #10
         clc                     ; start bit
 txbit:  lda sb0
         adc #0
         sta SBD
-        delay CYC - 21
+        fl_delay CYC - 21
         sec                     ; stop bit
         ror tmp
         dex
@@ -265,34 +243,8 @@ bad:    lda #CAN
         jsr tx
         jmp exit
 
-; CRC-16/XMODEM of A into crc, after Greg Cook; preserves X
-update: eor crc+1
-        sta crc+1
-        lsr a
-        lsr a
-        lsr a
-        lsr a
-        tay
-        asl a
-        eor crc
-        sta crc
-        tya
-        eor crc+1
-        sta crc+1
-        asl a
-        asl a
-        asl a
-        tay
-        asl a
-        asl a
-        eor crc+1
-        sta crc+1
-        tya
-        rol a
-        eor crc
-        ldy crc+1
-        sta crc+1
-        sty crc
+; CRC-16/XMODEM of A into crc; preserves X
+update: fl_crc_update crc
         rts
 
 image:

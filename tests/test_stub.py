@@ -3,6 +3,7 @@
 import random
 
 import pytest
+from conftest import image
 from kimulator.tty import START, Board, Host
 
 from kimtape import bootstrap
@@ -12,14 +13,6 @@ from kimtape.xmodem import ACK, CAN, CRC, EOT, MONITOR, NAK, Failed, Rejected, S
 ZP, NZP = STUBS[19200]["zero_page"]
 CNTL30 = 0x17F2
 LONG_WAIT = 256 * 256 * 11
-
-
-def image(seed, *spans):
-    """Pseudo-random bytes over each (addr, size) span."""
-    rng = random.Random(seed)
-    return {
-        a: rng.randrange(256) for addr, size in spans for a in range(addr, addr + size)
-    }
 
 
 class Rig:  # pylint: disable=too-few-public-methods
@@ -111,40 +104,44 @@ def test_corrupted_frame_is_rejected_and_sent_again():
     assert NAK in rig.host.heard
 
 
-def test_lost_byte_is_recovered_by_filling():
-    mem = image(4, (0x0200, 400))
-    rig = Rig(19200, mem)
-    rig.host.timeout = 200_000
-    receive, cut = rig.sender.receive, []
+def lose_a_byte(rig, receive, seen):
+    """Drop one byte from the first frame, so the stub must be filled."""
 
-    def lose(byte):
+    def fault(byte):
         out = receive(byte)
-        if len(out) == 133 and not cut:
-            cut.append(out[90])
+        if len(out) == 133 and not seen:
+            seen.append(out[90])
             out = out[:90] + out[91:]
             rig.sender.skip -= 1
         return out
 
-    rig.sender.receive = lose
-    assert rig.run() == START
-    assert cut and rig.loaded(mem)
+    return fault
 
 
-def test_lost_ack_is_not_stored_twice():
-    mem = image(5, (0x0200, 300), (0x0400, 2))
-    rig = Rig(19200, mem)
-    rig.host.timeout = 200_000
-    receive, lost = rig.sender.receive, []
+def lose_an_ack(rig, receive, seen):
+    """Miss the first block's ACK, so the stub sees that block twice."""
 
-    def deaf(byte):
-        if byte == ACK and rig.sender.skip == 0 and rig.sender.index == 1 and not lost:
-            lost.append(byte)
+    def fault(byte):
+        if byte == ACK and rig.sender.skip == 0 and rig.sender.index == 1 and not seen:
+            seen.append(byte)
             return b""
         return receive(byte)
 
-    rig.sender.receive = deaf
+    return fault
+
+
+@pytest.mark.parametrize(
+    "fault, spans",
+    [(lose_a_byte, ((0x0200, 400),)), (lose_an_ack, ((0x0200, 300), (0x0400, 2)))],
+)
+def test_lost_bytes_and_acks_are_recovered(fault, spans):
+    mem = image(4, *spans)
+    rig = Rig(19200, mem)
+    rig.host.timeout = 200_000
+    seen = []
+    rig.sender.receive = fault(rig, rig.sender.receive, seen)
     assert rig.run() == START
-    assert lost and rig.loaded(mem)
+    assert seen and rig.loaded(mem)
 
 
 def test_memory_that_does_not_hold_is_reported():

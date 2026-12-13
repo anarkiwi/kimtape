@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "kimtape"
-version = "0.2.0"
+version = "0.3.0"
 description = "Paper tape loader for the MOS Technology KIM-1 and its replicas"
 readme = "README.md"
 license = "Apache-2.0"
@@ -29,10 +29,22 @@ Issues = "https://github.com/anarkiwi/kimtape/issues"
 kimtape = "kimtape.cli:main"
 
 [project.optional-dependencies]
-dev = ["black", "kimulator", "pylint", "pytest", "pytest-cov", "pytest-xdist", "tqdm"]
+dev = [
+    "black",
+    "kimulator>=0.2.0",
+    "pylint",
+    "pysayme",
+    "pytest",
+    "pytest-cov",
+    "pytest-xdist",
+    "tqdm",
+]
 
 [tool.setuptools.packages.find]
 where = ["src"]
+
+[tool.setuptools.package-data]
+kimtape = ["asm/*.inc", "asm/*.s"]
 
 [tool.pytest.ini_options]
 addopts = "-n auto --cov=kimtape --cov-report=term-missing --cov-fail-under=85"
@@ -61,3 +73,7 @@ disable = ["consider-using-f-string"]
 # pytest reports the test function name on failure, so a docstring restating it
 # adds nothing; helpers and fixtures are documented normally
 no-docstring-rgx = "^(test_|_)"
+
+[tool.pysayme]
+roots = ["src", "tests", "examples", "stub"]
+behaviour = true

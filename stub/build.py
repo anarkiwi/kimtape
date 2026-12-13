@@ -14,6 +14,7 @@ import tempfile
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 SOURCE = os.path.join(HERE, "xmodem.s")
+INCLUDE = os.path.join(HERE, os.pardir, "src", "kimtape", "asm")
 OUTPUT = os.path.join(HERE, os.pardir, "src", "kimtape", "stub.py")
 CLOCK = 1_000_000
 RATES = (9600, 19200, 38400)
@@ -31,7 +32,7 @@ def assemble(cycles, org, data, work):
     with open(cfg, "w", encoding="ascii") as handle:
         handle.write(CONFIG)
     subprocess.run(
-        ["ca65", "-g", "-D", "CYC=%d" % cycles, "-D", "DATA=%d" % data]
+        ["ca65", "-g", "-I", INCLUDE, "-D", "CYC=%d" % cycles, "-D", "DATA=%d" % data]
         + ["-o", obj, SOURCE],
         check=True,
     )

@@ -14,7 +14,7 @@ import urllib.request
 
 from . import __version__
 from .bootstrap import Bootstrap
-from .monitor import SAL, Monitor
+from .monitor import SAL, Monitor, report
 from .port import Pacing, Port
 from .stub import STUBS
 from .tape import Tape, read_image
@@ -85,8 +85,7 @@ def read_tapes(sources):
 
 def say(fmt, *args):
     """Write a diagnostic line to stderr."""
-    sys.stderr.write((fmt % args if args else fmt) + "\n")
-    sys.stderr.flush()
+    report(sys.stderr, fmt, *args)
 
 
 def cmd_info(args):
@@ -145,6 +144,8 @@ def cmd_load(args):
 
 def _load(mon, tapes, args):
     go = args.go if args.go is not None and not args.deposit else MONITOR
+    if args.handoff and (go == MONITOR or args.hex):
+        raise SystemExit("kimtape: --handoff needs --go and the XMODEM loader")
     if args.hex or not _bootstrap(mon, tapes, go, args):
         mon.rate(monitor_baud(args))
         for tape in tapes:
@@ -167,9 +168,10 @@ def _bootstrap(mon, tapes, go, args):
         mon.say("xmodem: %s", tape)
         mem.update(tape.mem)
     rates = sorted((r for r in STUBS if r <= args.baud_fast), reverse=True)
-    if Bootstrap(mon, rates, args.stub_at, monitor_baud(args), args.verify).load(
-        mem, go
-    ):
+    loader = Bootstrap(
+        mon, rates, args.stub_at, monitor_baud(args), args.verify, args.handoff
+    )
+    if loader.load(mem, go):
         return True
     mon.say("falling back to hex records at %d baud", args.baud)
     return False
@@ -591,6 +593,12 @@ def build_parser():
         type=hexaddr,
         metavar="ADDR",
         help="put the XMODEM stub here rather than in free RAM it finds",
+    )
+    p.add_argument(
+        "--handoff",
+        action="store_true",
+        help="leave the line at the XMODEM rate for the program --go starts, "
+        "which takes it from fastlink's handoff cell (docs/fastlink.md)",
     )
     p.add_argument(
         "--deposit",

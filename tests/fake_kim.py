@@ -22,12 +22,13 @@ from kimulator.tty import START, Board, Line, Listing
 
 from kimtape import bootstrap, timing
 from kimtape.stub import DATA_ORG, STUBS
+from kimtape.tape import checksum
 
 RECORD = re.compile(rb";([0-9A-F]{2})([0-9A-F]{4})((?:[0-9A-F]{2})*)([0-9A-F]{4})")
 EAL, EAH = 0x17F7, 0x17F8
 CHUNK = 24
 CHAR_TIME = 0.001  # the monitor's output takes line time
-RAM = ((0x0000, 0x13FF), (0x17E7, 0x17FF))
+RAM = ((0x0000, 0x13FF), (0x1780, 0x17FF))
 CNTL30 = 0x17F2
 RATES = {
     getattr(termios, name): int(name[1:])
@@ -45,11 +46,6 @@ class Outside:  # pylint: disable=too-few-public-methods
 
     def __contains__(self, addr):
         return addr not in self.inside
-
-
-def cks(count, addr, data):
-    """The KIM-1 record checksum."""
-    return (count + (addr >> 8) + (addr & 0xFF) + sum(data)) & 0xFFFF
 
 
 class FakeKIM:  # pylint: disable=too-many-instance-attributes
@@ -145,7 +141,7 @@ class FakeKIM:  # pylint: disable=too-many-instance-attributes
 
     def store(self, addr, value):
         """Honour the KIM memory map: only RAM sticks."""
-        if addr < 0x1400 or 0x17E7 <= addr <= 0x17FF:
+        if addr < 0x1400 or 0x1780 <= addr <= 0x17FF:
             self.mem[addr] = value
         if addr == CNTL30 and self.mode == "fixed" and value not in self.counts:
             self.deaf = True  # this board's UART works only at its reset rate
@@ -257,7 +253,7 @@ class FakeKIM:  # pylint: disable=too-many-instance-attributes
                     len(data),
                     base,
                     data.hex().upper().encode(),
-                    cks(len(data), base, data),
+                    checksum(len(data), base, data),
                     self.PAD,
                 )
             )
