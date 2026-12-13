@@ -15,6 +15,14 @@ FAKE = os.path.join(HERE, "fake_kim.py")
 BAUD = "115200"  # a pty ignores the rate; this only keeps the pacing delays small
 
 
+def image(seed, *spans):
+    """Pseudo-random bytes over each (addr, size) span."""
+    rng = random.Random(seed)
+    return {
+        a: rng.randrange(256) for addr, size in spans for a in range(addr, addr + size)
+    }
+
+
 class Board:
     """A fake KIM-1 monitor on a pty, and the memory it ends up holding."""
 

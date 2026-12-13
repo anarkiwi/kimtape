@@ -2,11 +2,14 @@
 
 The stub goes in through the monitor's paper tape loader, then receives the
 program over XMODEM-CRC at a fixed fast rate and returns to the monitor or
-runs the program.  docs/protocol.md has the details.
+runs the program.  With ``handoff`` the port stays at that rate for the
+program, which finds the rate in fastlink's cell.  docs/protocol.md and
+docs/fastlink.md have the details.
 """
 
 import time
 
+from . import fastlink
 from . import stub as images
 from .tape import Tape
 from .xmodem import BLOCK, CAN, MONITOR, Failed, Rejected, Sender, segments
@@ -116,11 +119,19 @@ def transfer(port, sender, log, wait=1.0, start=None):
 
 
 class Bootstrap:  # pylint: disable=too-few-public-methods
-    """Loads a memory image through the stub, trying each rate in turn."""
+    """Loads a memory image through the stub, trying each rate in turn.
 
-    def __init__(self, mon, rates, code=None, baud=None, verify=False):
+    With ``handoff``, a program started with ``go`` gets the link at the rate
+    that loaded it: fastlink's cell says which, and the port stays there.
+    ``rate`` is that rate afterwards, None if the port went back.
+    """
+
+    def __init__(  # pylint: disable=too-many-arguments,too-many-positional-arguments
+        self, mon, rates, code=None, baud=None, verify=False, handoff=False
+    ):
         self.mon, self.rates, self.code = mon, rates, code
-        self.baud, self.verify = baud, verify
+        self.baud, self.verify, self.handoff = baud, verify, handoff
+        self.rate = None
 
     def load(self, mem, go=MONITOR):
         """True once mem is loaded; False if no rate worked and hex is left.
@@ -133,7 +144,8 @@ class Bootstrap:  # pylint: disable=too-few-public-methods
             if where is None:
                 self.mon.say("no free RAM for the %d byte stub", len(stub["code"]))
                 return False
-            if self._attempt(stub, rate, where, mem, go):
+            sent = {**mem, **fastlink.handoff(rate)} if self.handoff else mem
+            if self._attempt(stub, rate, where, sent, go):
                 return True
         return False
 
@@ -170,6 +182,10 @@ class Bootstrap:  # pylint: disable=too-few-public-methods
                     "kimtape: the monitor did not come back; press RS and retry"
                 ) from None
             return False
+        if self.handoff and go != MONITOR:
+            self.rate = rate
+            mon.say("link left at %d baud for the program", rate)
+            return True
         port.set_rate(*home)
         if go == MONITOR:
             mon.await_monitor(STUB_LIFE)

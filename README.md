@@ -48,7 +48,12 @@ return it receives. Defaults are 1200 baud, 8N1, no flow control.
 
 `load` falls back to 19200, then 9600 baud, then hex records by itself if
 38400 does not work; `--baud-fast` caps the first rate and `--hex` skips the
-loader. Hex records, the loader's included, stream in frames sized from the
+loader. `--handoff` leaves the line at the loader's rate for the program `--go`
+starts, which takes it with [fastlink](docs/fastlink.md), a 6502 serial
+library for 9600-38400 baud shipped in this package (`python -m
+kimtape.fastlink` prints its directory).
+
+Hex records, the loader's included, stream in frames sized from the
 monitor's own timing, 255 bytes a record, and the monitor's checksums are
 trusted; `--verify` reads them back. `load` and `dump` move the monitor to 4800
 baud for hex records and read back without a reset, and back afterwards, when
@@ -94,6 +99,7 @@ text editor and a disassembler. See
 ## Documentation
 
 - [docs/protocol.md](docs/protocol.md) — tape format, the monitor's serial timing and pacing, the XMODEM loader
+- [docs/fastlink.md](docs/fastlink.md) — fast serial for programs: the 6502 library, the host side, the loader's handoff
 - [docs/hardware.md](docs/hardware.md) — serial wiring, TTY jumper, PAL-II switch settings
 - [docs/kimventure.md](docs/kimventure.md) — the worked example, start to finish
 - [docs/kim-software.md](docs/kim-software.md) — other programs worth loading

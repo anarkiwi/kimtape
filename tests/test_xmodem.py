@@ -1,8 +1,7 @@
 """The XMODEM-CRC sender against a reference receiver, over a lossy channel."""
 
-import random
-
 import pytest
+from conftest import image
 
 from kimtape.xmodem import (
     ACK,
@@ -94,14 +93,6 @@ def run(sender, receiver, channel=lambda data: data, echo=False):
         pending = b"".join(receiver.receive(b) for b in channel(reply))
         pending += receiver.idle()
     return expired
-
-
-def image(seed, *spans):
-    """Pseudo-random bytes over each (addr, size) span."""
-    rng = random.Random(seed)
-    return {
-        a: rng.randrange(256) for addr, size in spans for a in range(addr, addr + size)
-    }
 
 
 def test_crc_check_value():

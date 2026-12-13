@@ -29,6 +29,12 @@ PROMPT = re.compile(rb"([0-9A-F]{4}) ([0-9A-F]{2})")
 FLUSH = b";0000000000"  # an end record, to close whatever L was reading
 
 
+def report(log, fmt, *args):
+    """Write a diagnostic line, formatted if args are given, to log."""
+    log.write((fmt % args if args else fmt) + "\n")
+    log.flush()
+
+
 class Monitor:  # pylint: disable=too-many-instance-attributes
     """Drives one Port through the monitor's command set."""
 
@@ -41,8 +47,7 @@ class Monitor:  # pylint: disable=too-many-instance-attributes
 
     def say(self, fmt, *args):
         """Write a diagnostic line to the log stream."""
-        self.log.write((fmt % args if args else fmt) + "\n")
-        self.log.flush()
+        report(self.log, fmt, *args)
 
     def ping(self):
         """Send CR; True if the monitor answers it."""

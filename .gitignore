@@ -220,3 +220,6 @@ __marimo__/
 # Program images fetched at run time; not ours to redistribute
 *.ptp
 *.hex
+
+# local worktrees
+.claude/worktrees/
