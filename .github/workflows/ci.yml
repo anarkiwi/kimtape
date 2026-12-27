@@ -65,3 +65,13 @@ jobs:
         run: shellcheck examples/kimventure.sh tests/run_example.sh
       - name: kimventure against a fake board
         run: tests/run_example.sh
+
+  ci:
+    if: always()
+    needs: [lint, test, example]
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions: {}
+    steps:
+      - if: contains(needs.*.result, 'failure') || contains(needs.*.result, 'cancelled')
+        run: exit 1
