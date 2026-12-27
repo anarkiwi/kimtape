@@ -41,7 +41,7 @@ class Rig:  # pylint: disable=too-few-public-methods
     def run(self, *stops):
         """Run to START or another stop, then let the host hear the rest."""
         pc = self.host.converse({START, *stops})
-        self.board.mpu.processorCycles += 20 * self.board.uart.period
+        self.board.mpu.processorCycles += int(20 * self.board.uart.period)
         self.host.poll()
         return pc
 
