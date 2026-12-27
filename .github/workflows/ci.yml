@@ -27,6 +27,11 @@ jobs:
         run: black --check --diff src tests examples stub
       - name: pylint
         run: pylint src/kimtape tests examples stub
+      - uses: actions/cache@v6
+        with:
+          path: ~/.cache/pysayme
+          key: pysayme-${{ runner.os }}-${{ hashFiles('pyproject.toml') }}
+          restore-keys: pysayme-${{ runner.os }}-
       - name: pysayme
         run: pysayme check
       - name: stub bytes match stub/xmodem.s
@@ -46,7 +51,7 @@ jobs:
       - run: sudo apt-get update && sudo apt-get install -y --no-install-recommends cc65
       - run: pip install -e ".[dev]"
       - name: pytest
-        run: pytest -q
+        run: pytest -q -p no:pysayme
 
   example:
     runs-on: ubuntu-latest
