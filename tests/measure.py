@@ -2,7 +2,7 @@
 """Measure loading on the simulated KIM-1: stub tolerance, speed, monitor model.
 
 tolerance: host bit rate errors at which the XMODEM stub loads without retry.
-throughput: seconds and bytes/s by method.  rom: check kimulator.tty.Listing against
+`throughput`: seconds and bytes/s by method.  rom: check kimulator.tty.Listing against
 a monitor ROM image ($1800-$1FFF), character by character, cycle for cycle.
 """
 
@@ -54,7 +54,7 @@ def trial(rate, err=0.0, size=1500, latency=300, stop=None):  # pylint: disable=
         return None
     if begin is None:
         return None
-    board.mpu.processorCycles += 20 * board.uart.period
+    board.mpu.processorCycles += int(20 * board.uart.period)
     host.poll()
     clean = sender.done and not sender.errors
     clean = clean and all(board.mem.data[a] == v for a, v in mem.items())
@@ -74,7 +74,7 @@ def tolerance(rate, stop=None):
 
 
 def hex_seconds(mem, baud, way, verify, turnaround=1000):  # pylint: disable=R0913,R0914
-    """Seconds to load mem with L at baud and check it, kimtape's old way or a new.
+    """Seconds to load mem with L at baud and check it, by way.
 
     old: 24 byte records and CRLF, each character after the last one's echo, a
     quiet wait a record.  stream, lock: 255 byte records, in the computed frame
