@@ -19,12 +19,14 @@ import re
 import sys
 import time
 
+from retrochipmap import labels
+
 from . import timing
 from .tape import RECORD, Tape, checksum, end_record
 
-SAL = 0x17F5  # monitor scratch: start lo/hi then end lo/hi
-EAL = 0x17F7
-CNTL30 = 0x17F2  # the monitor's bit time, CNTH30 after it
+RAM = {name: at for name, (at, _) in labels("kim1", "ram").items()}
+SAL, EAL = RAM["SAL"], RAM["EAL"]  # monitor scratch: start lo/hi then end lo/hi
+CNTL30 = RAM["CNTL30"]  # the monitor's bit time, CNTH30 after it
 PROMPT = re.compile(rb"([0-9A-F]{4}) ([0-9A-F]{2})")
 FLUSH = b";0000000000"  # an end record, to close whatever L was reading
 

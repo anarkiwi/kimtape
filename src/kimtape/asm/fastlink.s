@@ -16,8 +16,6 @@
         .setcpu "6502"
         .include "fastlink.inc"
 
-KIM_GETCH = $1E5A
-KIM_OUTCH = $1EA0
 TXSTOP  = 2                     ; stop bits sent
 PURGE   = 9                     ; idle 256 * 11 cycle passes that end a purge
 
@@ -127,7 +125,7 @@ fl_init:
         rts
 
 ; Use rate code A from now on; 0 is the monitor's GETCH and OUTCH at the rate
-; it measured.  C = 1, nothing changed, for a rate not built in.
+; RST set.  C = 1, nothing changed, for a rate not built in.
 fl_select:
         ldx #NRATES - 1
 :       cmp codes,x
@@ -172,7 +170,7 @@ fl_getc:
         sty savy
         lda fl_rate
         bne :+
-        jsr KIM_GETCH
+        jsr FL_GETCH
         jmp :++
 :       lda #$FF                ; one byte, to fl_buf+255
         sta fl_buf
@@ -233,15 +231,15 @@ calltx: jmp (vtx)
 
 codes:  .byte 0, FL_9600, FL_19200, FL_38400
 NRATES = * - codes
-gaps:   .addr KIM_OUTCH, r9600::gap, r19200::gap, r38400::gap
-txvecs: .addr KIM_OUTCH, r9600::tx, r19200::tx, r38400::tx
+gaps:   .addr FL_OUTCH, r9600::gap, r19200::gap, r38400::gap
+txvecs: .addr FL_OUTCH, r9600::tx, r19200::tx, r38400::tx
 firsts: .addr 0, r9600::first, r19200::first, r38400::first
 
         .segment "DATA"
 fl_rate:
         .byte 0
-vgap:   .addr KIM_OUTCH
-vtx:    .addr KIM_OUTCH
+vgap:   .addr FL_OUTCH
+vtx:    .addr FL_OUTCH
 vfirst: .addr 0
 sendop: lda $FFFF
         rts

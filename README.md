@@ -2,7 +2,7 @@
 
 Paper tape loader for the MOS Technology KIM-1 and its replicas. Loads, dumps and
 verifies programs over a serial line using the stock ROM monitor — no extra
-hardware, no pyserial, standard library only. `load` bootstraps a small XMODEM
+hardware, no pyserial. `load` bootstraps a small XMODEM
 receiver through the monitor and sends the program at 38400 baud, about 40
 times faster than paper tape records at 1200.
 

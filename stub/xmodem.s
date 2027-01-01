@@ -26,7 +26,7 @@ DATA = $0100            ; zero page save area, then the frame buffer
 
 SAD     = FL_SAD
 SBD     = FL_SBD
-START   = $1C4F         ; monitor entry that keeps the measured bit rate
+START   = FL_START      ; monitor entry that keeps the measured bit rate
 
 SOH     = $01
 EOT     = $04
