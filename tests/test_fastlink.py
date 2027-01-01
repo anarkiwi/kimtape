@@ -11,6 +11,7 @@ import pytest
 from fastlink_rig import CHARS, CRC, ECHO, INIT, ORG, PURGE, RECV, SELECT, SERVE
 from fastlink_rig import Rig, assemble
 from kimulator.tty import Board, Host
+from retrochipmap import export
 
 from kimtape import bootstrap, fastlink
 from kimtape.port import Port
@@ -25,6 +26,13 @@ POLLS = 65536 * 11
 def built_fixture(tmp_path_factory):
     """The harness linked with fastlink at ORG."""
     return assemble(tmp_path_factory.mktemp("fastlink"))
+
+
+def test_addresses_are_retrochipmaps():
+    args = ["kim1", "--labels", "ports,monitor", "--prefix", "FL_", "--check"]
+    names = ["SAD", "SBD", "GETCH", "OUTCH", "START"]
+    path = os.path.join(fastlink.ASM, "fastlink_kim1.inc")
+    assert export.main([*args, *names, "--output", path]) == 0
 
 
 def frame(rng, size):

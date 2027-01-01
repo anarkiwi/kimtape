@@ -9,8 +9,8 @@
 FL_CLOCK = 1000000
 .endif
 
-FL_SAD    = $1740               ; TTY in on bit 7
-FL_SBD    = $1742               ; TTY out on bit 0
+; FL_SAD has TTY in on bit 7, FL_SBD TTY out on bit 0
+.include "fastlink_kim1.inc"
 
 ; Handoff from kimtape's loader: FL_CELL holds the rate the host left the
 ; line at, as baud / 2400, and FL_CELL+1 that code EOR FL_MAGIC.  Anything

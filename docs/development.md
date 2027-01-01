@@ -33,6 +33,15 @@ board at each rate and ±3% host clock error, and runs a program loaded by the
 real stub through the handoff. Every 6502 test runs on jennings through
 kimulator.
 
+`fastlink_kim1.inc` has the KIM-1's addresses, from
+[retrochipmap](https://github.com/anarkiwi/retrochipmap). A test checks it. To
+write it again:
+
+```sh
+python -m retrochipmap.export kim1 --labels ports,monitor --prefix FL_ \
+  SAD SBD GETCH OUTCH START --output src/kimtape/asm/fastlink_kim1.inc
+```
+
 ## The fake board
 
 `tests/fake_kim.py` is a KIM-1 monitor stand-in on a pty. It implements character

@@ -12,6 +12,8 @@ import urllib.error
 import urllib.parse
 import urllib.request
 
+from retrochipmap import kim1
+
 from . import __version__
 from .bootstrap import Bootstrap
 from .monitor import SAL, Monitor, report
@@ -21,7 +23,7 @@ from .tape import Tape, read_image
 from .timing import FRAMES, RECORD
 from .xmodem import MONITOR
 
-PROBE_ADDR = 0x1780  # 6532 RAM, present on every KIM-1
+PROBE_ADDR = kim1.RRIOT_RAM_BASE  # present on every KIM-1
 PROBE_BYTES = bytes([0x00, 0x00, 0x10, 0x00])
 TUNE_RATES = (1200, 2400, 4800, 9600)
 MONITOR_BAUD = 4800  # default monitor rate for hex records, if faster than --baud

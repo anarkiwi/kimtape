@@ -64,7 +64,7 @@ first commercially sold home computer game. Hexpawn learns from losing.
 ## The First Book of KIM
 
 Every program in Butterfield, Ockers and Rehnke's 1977 book fits an unexpanded
-KIM-1 — all of them live in $0000–$03FF and the 6532 RAM at $1780–$17FF. Two
+KIM-1 — all of them live in $0000–$03FF and the 6530 RAM at $1780–$17FF. Two
 complete paper tape collections:
 
 - [jefftranter/6502](https://github.com/jefftranter/6502/tree/master/asm/KIM-1/TheFirstBookOfKIM) — sources and tapes
